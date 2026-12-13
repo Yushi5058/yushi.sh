@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import urljoin
 
 import pytest
 
@@ -83,7 +84,7 @@ def test_every_featured_project_is_rendered(index):
         assert project.title in index, f"{project.title} missing from output"
         assert project.kicker in index, f"{project.kicker} missing from output"
         for tech in project.stack:
-            assert tech in index
+            assert f"<li>{tech}</li>" in index, f"{tech} not rendered as a tag"
 
 
 def test_featured_work_links_are_public(index):
@@ -144,6 +145,33 @@ def test_robots_points_at_the_sitemap(site):
     robots = (site / "robots.txt").read_text(encoding="utf-8")
     assert "Sitemap:" in robots
     assert "sitemap.xml" in robots
+
+
+def test_404_assets_survive_a_nested_path(site):
+    """git-pages serves 404.html for any missing path, however deep."""
+    page = (site / "404.html").read_text(encoding="utf-8")
+    base = re.search(r'<base href="([^"]+)"', page)
+    assert base, "404 needs a <base> so relative assets resolve at any depth"
+    for ref in re.findall(r'(?:src|href)="([^"#][^"]*)"', page):
+        if ref.startswith(("http://", "https://", "mailto:")):
+            continue
+        resolved = urljoin(base.group(1), ref)
+        local = resolved.split("/yushi.sh/")[-1]
+        assert (site / local).exists() or ref == "./", ref
+
+
+def test_ids_are_unique(index):
+    ids = re.findall(r'id="([^"]+)"', index)
+    duplicates = {i for i in ids if ids.count(i) > 1}
+    assert not duplicates, f"duplicate ids: {sorted(duplicates)}"
+
+
+def test_in_page_anchors_resolve(index):
+    ids = set(re.findall(r'id="([^"]+)"', index))
+    for target in set(re.findall(r'href="#([^"]+)"', index)):
+        if target == "top":
+            continue
+        assert target in ids, f"anchor #{target} has no target"
 
 
 def test_404_offers_a_way_back(site):

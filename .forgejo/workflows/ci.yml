@@ -8,10 +8,12 @@ on:
 jobs:
   build:
     runs-on: docker
-    container:
-      image: python:3.12-slim
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Install uv
         run: pip install --no-cache-dir uv
@@ -26,7 +28,7 @@ jobs:
         run: uv run pytest -q
 
       - name: Lint
-        run: uv run ruff check .
+        run: uv run ruff check --output-format=github .
 
       - name: Deploy to Codeberg Pages
         if: ${{ forge.ref == 'refs/heads/main' }}
@@ -35,3 +37,5 @@ jobs:
           site: https://yushi_61.codeberg.page/yushi.sh/
           token: ${{ forge.token }}
           source: public/
+          strict: true
+          comment: ${{ forge.sha }}

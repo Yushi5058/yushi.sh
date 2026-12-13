@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block content %}
-<main id="main">
+<main id="main" tabindex="-1">
 
   <section class="hero" aria-labelledby="hero-title">
     <div class="shell hero__grid">
@@ -213,9 +213,10 @@
       <div class="contact__mail">
         <a href="mailto:{{ site.email_primary }}">{{ site.email_primary }}</a>
         <button class="copy" type="button" data-copy="{{ site.email_primary }}" aria-label="Copy email address">
-          <span class="copy__idle">copy</span>
+          <span class="copy__idle" aria-hidden="true">copy</span>
           <span class="copy__done" aria-hidden="true">copied</span>
         </button>
+        <span class="copy__live" role="status"></span>
       </div>
 
       <p class="contact__note">

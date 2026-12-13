@@ -83,15 +83,19 @@ def build() -> Path:
 
 def serve(directory: Path, port: int = 8000) -> None:
     import http.server
-    import socketserver
 
     class Handler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *args, **kwargs):
             super().__init__(*args, directory=str(directory), **kwargs)
 
-    with socketserver.TCPServer(("127.0.0.1", port), Handler) as httpd:
+    # ThreadingHTTPServer binds with SO_REUSEADDR, so a restart does not wait
+    # for the previous socket to leave TIME_WAIT.
+    with http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler) as httpd:
         print(f"serving {directory} on http://127.0.0.1:{port} (ctrl-c to stop)")
-        httpd.serve_forever()
+        try:
+            httpd.serve_forever()
+        except KeyboardInterrupt:
+            print("\nstopped")
 
 
 def main() -> None:

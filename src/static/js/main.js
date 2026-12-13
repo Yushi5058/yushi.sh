@@ -1,24 +1,49 @@
 /* Progressive enhancement only: the page is complete without this file. */
 (() => {
   /* ---- copy email ---- */
-  for (const button of document.querySelectorAll("[data-copy]")) {
-    button.addEventListener("click", async () => {
-      const value = button.dataset.copy;
+  const copyText = async (value) => {
+    if (navigator.clipboard && window.isSecureContext) {
       try {
         await navigator.clipboard.writeText(value);
+        return true;
       } catch {
-        const field = document.createElement("textarea");
-        field.value = value;
-        field.setAttribute("readonly", "");
-        field.style.position = "fixed";
-        field.style.opacity = "0";
-        document.body.append(field);
-        field.select();
-        document.execCommand("copy");
-        field.remove();
+        /* fall through to the textarea path */
       }
+    }
+    const field = document.createElement("textarea");
+    field.value = value;
+    field.setAttribute("readonly", "");
+    field.style.position = "fixed";
+    field.style.opacity = "0";
+    document.body.append(field);
+    field.select();
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+    field.remove();
+    return copied;
+  };
+
+  for (const button of document.querySelectorAll("[data-copy]")) {
+    const status = button.parentElement?.querySelector(".copy__live");
+    button.addEventListener("click", async () => {
+      const value = button.dataset.copy;
+      const copied = await copyText(value);
+
+      if (!copied) {
+        if (status) status.textContent = "Could not copy. Select the address manually.";
+        return;
+      }
+
       button.classList.add("is-copied");
-      window.setTimeout(() => button.classList.remove("is-copied"), 1600);
+      if (status) status.textContent = `${value} copied to clipboard.`;
+      window.setTimeout(() => {
+        button.classList.remove("is-copied");
+        if (status) status.textContent = "";
+      }, 1600);
     });
   }
 
@@ -35,16 +60,16 @@
     .filter(Boolean);
 
   if (sections.length && "IntersectionObserver" in window) {
+    const visible = new Set();
     const spy = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const link = links.get(entry.target.id);
-          if (!link) continue;
-          if (entry.isIntersecting) {
-            links.forEach((el) => el.removeAttribute("aria-current"));
-            link.setAttribute("aria-current", "true");
-          }
+          if (entry.isIntersecting) visible.add(entry.target.id);
+          else visible.delete(entry.target.id);
         }
+        links.forEach((el) => el.removeAttribute("aria-current"));
+        const current = sections.find((section) => visible.has(section.id));
+        if (current) links.get(current.id)?.setAttribute("aria-current", "location");
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );

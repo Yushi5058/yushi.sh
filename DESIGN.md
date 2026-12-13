@@ -35,18 +35,18 @@ Rules:
 
 ## Type
 
-- **Instrument Sans** (variable, self-hosted): headlines, prose. Tight tracking
-  on display sizes (`-0.035em`), never tight on body.
+- **Archivo** (variable, self-hosted): headlines, prose. Tight tracking on
+  display sizes (`-0.032em`), never tight on body.
 - **JetBrains Mono** (variable, self-hosted): metadata, labels, numerics,
   links, the readout panel. Slashed zero on.
-- Scale: display `clamp(2.15rem, 5.6vw, 4.15rem)`, section titles
-  `clamp(1.4rem, 2.6vw, 1.75rem)`, body `1rem`, meta `0.6875rem`.
+- Scale: display `clamp(2.05rem, 5.4vw, 4.05rem)` at weight 600, section
+  titles `clamp(1.35rem, 2.4vw, 1.65rem)`, body `1rem`, metadata `0.75rem`.
 - Italic is reserved for one idea per page (the emphasis inside the headline).
 
 ## Layout
 
 - Single 68 rem shell, gutters `clamp(1.25rem, 4.5vw, 3.25rem)`.
-- Hero: 1.55 / 0.85 split, bottom-aligned — the readout panel sits level with
+- Hero: 1.5 / 0.85 split, bottom-aligned, so the readout panel sits level with
   the location line instead of floating at the top.
 - Work: three-column rows (index / body / aside), never cards. Rows scan fast
   and keep the page short.
@@ -55,12 +55,14 @@ Rules:
 
 ## Motion
 
-- IntersectionObserver reveals, 750 ms, 14 px rise, once per element.
-- Hovering one project quiets the others to 55% (`:has`), so the eye stays on
+- One authored moment: the four readout rows cascade in on load (550 ms,
+  6 px rise, 70 ms apart). Nothing else enters on scroll.
+- Hovering one project quiets the others to 50% (`:has`), so the eye stays on
   one row.
 - A single blinking caret in the readout; nothing else loops.
+- Header navigation stays visible on phones as a second, quiet row.
 - `prefers-reduced-motion` removes transitions, reveals, and the caret blink.
-- Content is painted immediately in the hero — reveals never gate the LCP.
+- Content is painted immediately: no reveal gates the LCP.
 
 ## Bans
 
@@ -72,6 +74,6 @@ Rules:
 
 ## Verification
 
-Built with `python build.py`, captured headless at 1440 px and 390 px, checked
-for overflow at 320 px, keyboard tab order, and print output. Contrast computed
-per token rather than eyeballed.
+Built with `python build.py`, captured headless at 1440 px, 390 px and 320 px,
+checked for overflow, keyboard tab order, and print output. Contrast computed
+per token rather than eyeballed; the print sheet remaps every accent to black.

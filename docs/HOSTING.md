@@ -21,6 +21,12 @@ best.
 One caveat: Codeberg is a non-profit for Free Software. A personal portfolio
 belongs there; a commercial product site would not.
 
+A second caveat: crawlers only read `robots.txt` and `sitemap.xml` at the host
+root, so at `/yushi.sh/robots.txt` they are informational rather than
+authoritative. Use Codeberg Pages search settings or submit
+`https://yushi_61.codeberg.page/yushi.sh/sitemap.xml` manually in Google Search
+Console. Both files become effective the moment the site moves to `yushi.sh/`.
+
 ## Domain: `yushi.sh`
 
 `.sh` is Saint Helena, and doubles as **shell**. For a Linux/security profile

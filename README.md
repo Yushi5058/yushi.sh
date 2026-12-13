@@ -74,4 +74,6 @@ stay unlinked on purpose.
 
 ## Licence
 
-Site code and design: MIT. The CV PDF and personal copy: all rights reserved.
+Site code and design: MIT, see [`LICENSE`](LICENSE). The CV PDF and personal
+copy are not covered. The bundled Archivo and JetBrains Mono fonts ship with
+their SIL Open Font License texts in `src/static/fonts/`.
