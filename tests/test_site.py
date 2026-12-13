@@ -1,0 +1,128 @@
+"""Assertions about the generated site, not about the generator."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+import build as builder
+from src import content
+
+
+@pytest.fixture(scope="module")
+def site():
+    return builder.build()
+
+
+@pytest.fixture(scope="module")
+def index(site):
+    return (site / "index.html").read_text(encoding="utf-8")
+
+
+def test_pages_and_files_exist(site):
+    for name in ("index.html", "404.html", "robots.txt", "sitemap.xml", "cv.pdf"):
+        assert (site / name).is_file(), f"missing {name}"
+
+
+def test_static_assets_copied(site):
+    expected = (
+        "static/css/main.css",
+        "static/js/main.js",
+        "static/favicon.svg",
+        "static/og.png",
+        "static/fonts/archivo-var.woff2",
+        "static/fonts/archivo-italic-var.woff2",
+        "static/fonts/jetbrains-mono-var.woff2",
+    )
+    for rel in expected:
+        assert (site / rel).is_file(), f"missing {rel}"
+
+
+def test_cv_is_a_real_pdf(site):
+    head = (site / "cv.pdf").read_bytes()[:5]
+    assert head == b"%PDF-"
+
+
+def test_local_references_are_relative(index):
+    """The site is served from a sub-path, so rooted URLs would break."""
+    refs = re.findall(r'(?:src|href)="([^"]+)"', index)
+    local = [r for r in refs if not r.startswith(("http://", "https://", "mailto:", "#"))]
+    assert local, "expected local references"
+    absolute = [r for r in local if r.startswith("/")]
+    assert not absolute, f"root-relative paths break sub-path hosting: {absolute}"
+
+
+def test_no_third_party_requests(index):
+    for marker in ("googleapis", "gstatic", "cdn.", "unpkg", "jsdelivr", "googletagmanager"):
+        assert marker not in index, f"third-party dependency leaked: {marker}"
+
+
+def test_external_links_use_https(index):
+    for url in re.findall(r'href="(http://[^"]+)"', index):
+        pytest.fail(f"insecure external link: {url}")
+
+
+def test_document_basics(index):
+    assert 'lang="en"' in index
+    assert re.search(r"<title>[^<]+</title>", index)
+    assert '<meta name="description" content="' in index
+    assert 'rel="canonical"' in index
+    assert index.count("<h1") == 1
+    assert 'class="skip-link"' in index
+
+
+def test_sections_are_linked(index):
+    for anchor in ("#work", "#experience", "#stack", "#contact"):
+        assert f'href="{anchor}"' in index
+
+
+def test_every_featured_project_is_rendered(index):
+    for project in content.PROJECTS:
+        assert project.title in index, f"{project.title} missing from output"
+        assert project.kicker in index, f"{project.kicker} missing from output"
+        for tech in project.stack:
+            assert tech in index
+
+
+def test_featured_work_links_are_public(index):
+    for project in content.PROJECTS:
+        for link in project.links:
+            assert link.href.startswith("https://"), link.href
+            assert "yushi_61/" in link.href or "Yushi5058/" in link.href or "Knizmo/" in link.href or "Omux25/" in link.href or "npmjs.com" in link.href
+        if not project.links:
+            assert project.context, f"{project.title} has no link and no explanation"
+
+
+def test_archive_entries_all_link_https(index):
+    for link in content.ARCHIVE:
+        assert link.href.startswith("https://")
+        assert link.label in index
+        assert link.note in index
+
+
+def test_contact_details_present(index):
+    assert content.SITE["email_primary"] in index
+    assert content.SITE["email_secondary"] in index
+    assert content.SITE["codeberg"] in index
+    assert content.SITE["github"] in index
+    assert f'href="{content.SITE["cv"]}"' in index
+
+
+def test_no_placeholder_copy(site):
+    for page in ("index.html", "404.html"):
+        text = (site / page).read_text(encoding="utf-8").lower()
+        for marker in ("lorem ipsum", "todo", "placeholder", "your name", "fixme"):
+            assert marker not in text, f"{page} still contains {marker!r}"
+
+
+def test_robots_points_at_the_sitemap(site):
+    robots = (site / "robots.txt").read_text(encoding="utf-8")
+    assert "Sitemap:" in robots
+    assert "sitemap.xml" in robots
+
+
+def test_404_offers_a_way_back(site):
+    page = (site / "404.html").read_text(encoding="utf-8")
+    assert 'href="./"' in page
+    assert "404" in page
