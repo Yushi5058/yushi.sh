@@ -30,6 +30,7 @@ def test_static_assets_copied(site):
         "static/css/main.css",
         "static/js/main.js",
         "static/favicon.svg",
+        "static/apple-touch-icon.png",
         "static/og.png",
         "static/fonts/archivo-var.woff2",
         "static/fonts/archivo-italic-var.woff2",

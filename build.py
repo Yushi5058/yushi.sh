@@ -20,8 +20,6 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 OUT = ROOT / "public"
 
-SITE_URL = "https://yushi_61.codeberg.page/yushi.sh/"
-
 
 def build() -> Path:
     from src import content
@@ -62,14 +60,16 @@ def build() -> Path:
             if path.is_file():
                 shutil.copy2(path, OUT / path.name)
 
+    site_url = content.SITE["url"]
+
     (OUT / "robots.txt").write_text(
-        "User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "sitemap.xml\n",
+        "User-agent: *\nAllow: /\n\nSitemap: " + site_url + "sitemap.xml\n",
         encoding="utf-8",
     )
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"  <url><loc>{SITE_URL}</loc><changefreq>monthly</changefreq>"
+        f"  <url><loc>{site_url}</loc><changefreq>monthly</changefreq>"
         "<priority>1.0</priority></url>\n"
         "</urlset>\n",
         encoding="utf-8",
