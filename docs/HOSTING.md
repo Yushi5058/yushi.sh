@@ -8,11 +8,15 @@ Prices and free tiers move. Everything below was checked on **13 December
 **Codeberg Pages** (git-pages), published by Forgejo Actions.
 
 - URL: <https://yushi_61.codeberg.page/yushi.sh/>
-- Deploy: push to `main` → `.forgejo/workflows/ci.yml` builds `public/` and
-  uploads it with [`git-pages/action@v2`](https://codeberg.org/git-pages/action).
-- No token to manage: the action uses the workflow's own `forge.token`, and the
-  DNS TXT record authorises the repository for the domain.
-- No branch pollution: nothing is force-pushed back into the repo.
+- Deploy, primary path: push to `main` → `.forgejo/workflows/ci.yml` builds
+  `public/` and uploads it with
+  [`git-pages/action@v2`](https://codeberg.org/git-pages/action). No token to
+  manage: the action uses the workflow's own `forge.token`.
+- Deploy, fallback that always works: `scripts/deploy-pages.sh` builds locally
+  and force-pushes the output to a `pages` branch, which git-pages publishes.
+  Use it when the hosted runners are queued for hours, which is normal:
+  Codeberg describes its hosted Actions as a limited service and points people
+  at Woodpecker for anything heavier.
 
 Why it wins for now: free, no ads, no telemetry, FLOSS host, and the site is a
 single directory of static files, which is exactly the shape git-pages serves
