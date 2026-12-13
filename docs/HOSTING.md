@@ -100,7 +100,12 @@ Four records, then one workflow edit.
      source: public/
    ```
 
-4. **Pick the canonical host** and redirect the other one with a `_redirects`
+4. **Update the canonical URL in the content** so `<link rel="canonical">`,
+   the Open Graph tags, `sitemap.xml` and `robots.txt` stop pointing at the
+   `codeberg.page` address: set `SITE["url"]` in `src/content.py` to
+   `https://yushi.sh/`. The host in `build.py`'s `SITE_URL` constant must match.
+
+5. **Pick the canonical host** and redirect the other one with a `_redirects`
    file at the site root:
 
    ```
