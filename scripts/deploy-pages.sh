@@ -23,6 +23,9 @@ fi
 uv run python build.py >/dev/null
 test -f public/index.html || { echo "deploy-pages: build produced nothing" >&2; exit 1; }
 
+# a previous run that died leaves the branch registered to a temp path
+git worktree prune
+
 tmp=$(mktemp -d)
 trap 'git worktree remove --force "$tmp" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
 
