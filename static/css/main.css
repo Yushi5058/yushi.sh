@@ -1159,6 +1159,22 @@ main:focus {
 }
 
 @media (max-width: 720px) {
+  /* touch targets: 44px minimum on a phone */
+  .site-nav a {
+    padding-block: 0.65rem;
+  }
+
+  .header-cv {
+    padding-block: 0.6rem;
+  }
+
+  .copy,
+  .work__links a,
+  .contact__links a,
+  .archive__item a {
+    padding-block: 0.55rem;
+  }
+
   .site-header__inner {
     flex-wrap: wrap;
     gap: 0.5rem 1rem;
