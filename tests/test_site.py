@@ -47,6 +47,13 @@ def test_cv_is_a_real_pdf(site):
     assert head == b"%PDF-"
 
 
+def test_css_is_shipped_minified(site):
+    css = (site / "static/css/main.css").read_text(encoding="utf-8")
+    assert "/*" not in css, "comments should not ship"
+    assert len(css) < 22_000, "stylesheet grew past the minified budget"
+    assert 'content:"● "' in css, "string literals must survive minification"
+
+
 def test_local_references_are_relative(index):
     """The site is served from a sub-path, so rooted URLs would break."""
     refs = re.findall(r'(?:src|href)="([^"]+)"', index)

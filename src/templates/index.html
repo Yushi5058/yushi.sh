@@ -93,10 +93,10 @@
             {% if project.context %}
             <p class="work__context">{{ project.context }}</p>
             {% endif %}
-            {% if project.links %}
+            {% if project.links | length > 1 %}
             {% set labels = {"code": "Source code", "play": "Play", "releases": "Releases", "npm": "npm package"} %}
             <p class="work__links">
-              {% for link in project.links %}
+              {% for link in project.links[1:] %}
               <a href="{{ link.href }}" aria-label="{{ labels.get(link.label, link.label) }} for {{ project.title }}">{{ link.label }}<span class="arrow" aria-hidden="true">↗</span></a>
               {% endfor %}
             </p>

@@ -215,9 +215,17 @@ main:focus {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: color-mix(in srgb, #04121a 78%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
+  background: rgba(4, 18, 26, 0.94);
   border-bottom: 1px solid var(--line);
+}
+
+/* the blur costs real frames on low-end phones; give it only to viewports
+   that can afford it */
+@media (min-width: 721px) {
+  .site-header {
+    background: color-mix(in srgb, #04121a 78%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
 }
 
 .site-header__inner {
