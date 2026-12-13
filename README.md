@@ -18,19 +18,21 @@ moved from web development to security engineering.
 | Markup | hand-written HTML templates | full control of semantics and a11y |
 | Styles | one CSS file, custom properties | no framework, no purge step |
 | Script | ~70 lines, progressive enhancement | page works with JS off |
-| Fonts | self-hosted Instrument Sans + JetBrains Mono | no third-party requests |
+| Fonts | self-hosted Archivo + JetBrains Mono | no third-party requests |
 | Host | Codeberg Pages (git-pages) | free, FLOSS, no tracking |
 
 ## Commands
 
 ```bash
-python build.py                 # generate public/
-python build.py --serve         # generate, then preview on :8000
-pytest -q                       # build + output assertions
-ruff check .                    # lint
+uv sync                         # create .venv from uv.lock
+uv run python build.py          # generate public/
+uv run python build.py --serve  # generate, then preview on :8000
+uv run pytest -q                # build + output assertions
+uv run ruff check .             # lint
 ```
 
-Only dependency: `jinja2` (plus `pytest`/`ruff` for checks).
+Only runtime dependency: `jinja2` (plus `pytest`/`ruff` for checks). `uv.lock`
+is committed so CI and local runs agree.
 
 ## Structure
 
@@ -49,7 +51,7 @@ public/                   build output (git-ignored)
 ## Deploying
 
 Pushing to `main` on Codeberg triggers
-`.forgejo/workflows/deploy.yml`, which builds the site, runs the tests, and
+`.forgejo/workflows/ci.yml`, which builds the site, runs the tests, and
 publishes `public/` with the official
 [git-pages action](https://codeberg.org/git-pages/action). Nothing is pushed
 back into the repository.

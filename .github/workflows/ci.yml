@@ -15,14 +15,17 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install uv
+        run: pip install --no-cache-dir uv
+
       - name: Install dependencies
-        run: pip install --no-cache-dir jinja2 pytest ruff
+        run: uv sync --frozen
 
       - name: Build the site
-        run: python build.py
+        run: uv run python build.py
 
       - name: Test
-        run: pytest -q
+        run: uv run pytest -q
 
       - name: Lint
-        run: ruff check .
+        run: uv run ruff check .
