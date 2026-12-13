@@ -31,6 +31,9 @@ SITE = {
     "year": 2026,
 }
 
+# ``headline_html`` and ``summary`` are rendered with |safe because they carry
+# the <em> and <code> markup used in the design. They are author-controlled
+# strings in this file: never wire them to external or user input.
 HERO = {
     "headline_html": (
         'Computer engineering student building <em>defensive</em> security '

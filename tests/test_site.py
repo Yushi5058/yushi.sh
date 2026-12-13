@@ -102,6 +102,29 @@ def test_archive_entries_all_link_https(index):
         assert link.note in index
 
 
+def test_private_project_renders_without_a_link(index):
+    """aevum has no public repository: it must appear, unlinked, with a reason."""
+    private = [p for p in content.PROJECTS if not p.links]
+    assert private, "expected at least one unlinked project"
+    for project in private:
+        assert project.title in index
+        assert 'href="">' not in index
+        assert project.context in index
+
+
+def test_404_resolves_assets_from_any_depth(site):
+    """A bad URL like /yushi.sh/a/b must still load the stylesheet."""
+    page = (site / "404.html").read_text(encoding="utf-8")
+    assert '<base href="' in page
+    assert content.SITE["url"] in page
+
+
+def test_sitemap_and_robots_use_the_same_url(site):
+    url = content.SITE["url"].rstrip("/") + "/"
+    assert f"<loc>{url}</loc>" in (site / "sitemap.xml").read_text(encoding="utf-8")
+    assert f"Sitemap: {url}sitemap.xml" in (site / "robots.txt").read_text(encoding="utf-8")
+
+
 def test_contact_details_present(index):
     assert content.SITE["email_primary"] in index
     assert content.SITE["email_secondary"] in index

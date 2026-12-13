@@ -8,7 +8,7 @@ Prices and free tiers move. Everything below was checked on **13 December
 **Codeberg Pages** (git-pages), published by Forgejo Actions.
 
 - URL: <https://yushi_61.codeberg.page/yushi.sh/>
-- Deploy: push to `main` → `.forgejo/workflows/deploy.yml` builds `public/` and
+- Deploy: push to `main` → `.forgejo/workflows/ci.yml` builds `public/` and
   uploads it with [`git-pages/action@v2`](https://codeberg.org/git-pages/action).
 - No token to manage: the action uses the workflow's own `forge.token`, and the
   DNS TXT record authorises the repository for the domain.
@@ -103,7 +103,7 @@ Four records, then one workflow edit.
 4. **Update the canonical URL in the content** so `<link rel="canonical">`,
    the Open Graph tags, `sitemap.xml` and `robots.txt` stop pointing at the
    `codeberg.page` address: set `SITE["url"]` in `src/content.py` to
-   `https://yushi.sh/`. The host in `build.py`'s `SITE_URL` constant must match.
+   `https://yushi.sh/`. `build.py` and the templates read that one value.
 
 5. **Pick the canonical host** and redirect the other one with a `_redirects`
    file at the site root:

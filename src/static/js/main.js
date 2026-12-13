@@ -25,7 +25,9 @@
   /* ---- current section in the nav ---- */
   const links = new Map();
   for (const link of document.querySelectorAll(".site-nav a")) {
-    links.set(link.getAttribute("href").slice(1), link);
+    const href = link.getAttribute("href") || "";
+    if (!href.startsWith("#")) continue;
+    links.set(href.slice(1), link);
   }
 
   const sections = [...links.keys()]

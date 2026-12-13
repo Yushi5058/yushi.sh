@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import shutil
 from pathlib import Path
+from xml.sax.saxutils import escape
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
@@ -24,6 +25,8 @@ OUT = ROOT / "public"
 def build() -> Path:
     from src import content
 
+    if OUT.is_symlink():
+        raise SystemExit(f"refusing to delete symlinked output directory: {OUT}")
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
@@ -49,7 +52,7 @@ def build() -> Path:
     )
     (OUT / "index.html").write_text(index, encoding="utf-8")
 
-    not_found = env.get_template("404.html").render()
+    not_found = env.get_template("404.html").render(site=content.SITE)
     (OUT / "404.html").write_text(not_found, encoding="utf-8")
 
     shutil.copytree(SRC / "static", OUT / "static")
@@ -60,7 +63,7 @@ def build() -> Path:
             if path.is_file():
                 shutil.copy2(path, OUT / path.name)
 
-    site_url = content.SITE["url"]
+    site_url = content.SITE["url"].rstrip("/") + "/"
 
     (OUT / "robots.txt").write_text(
         "User-agent: *\nAllow: /\n\nSitemap: " + site_url + "sitemap.xml\n",
@@ -69,7 +72,7 @@ def build() -> Path:
     (OUT / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        f"  <url><loc>{site_url}</loc><changefreq>monthly</changefreq>"
+        f"  <url><loc>{escape(site_url)}</loc><changefreq>monthly</changefreq>"
         "<priority>1.0</priority></url>\n"
         "</urlset>\n",
         encoding="utf-8",

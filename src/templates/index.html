@@ -63,7 +63,7 @@
 
       <ol class="work">
         {% for project in projects %}
-        {% set primary = project.links[0] %}
+        {% set primary = project.links[0] if project.links else none %}
         <li class="work__item">
           <p class="work__index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</p>
 
