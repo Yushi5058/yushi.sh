@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yushi_61.codeberg.page/yushi.sh/sitemap.xml
