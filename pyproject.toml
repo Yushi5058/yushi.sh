@@ -1,0 +1,20 @@
+[project]
+name = "yushi-site"
+version = "1.0.0"
+description = "Personal site of Elias Chakroun — static, generated with Python"
+requires-python = ">=3.11"
+dependencies = ["jinja2>=3.1.4"]
+
+[dependency-groups]
+dev = ["pytest>=8.0.0", "ruff>=0.4.0"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

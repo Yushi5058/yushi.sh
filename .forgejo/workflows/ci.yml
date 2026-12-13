@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: codeberg-small
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install --no-cache-dir uv
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Build the site
+        run: uv run python build.py
+
+      - name: Test
+        run: uv run pytest -q
+
+      - name: Lint
+        run: uv run ruff check --output-format=github .
+
+      - name: Deploy to Codeberg Pages
+        if: ${{ forge.ref == 'refs/heads/main' }}
+        uses: https://codeberg.org/git-pages/action@v2
+        with:
+          site: https://yushi_61.codeberg.page/yushi.sh/
+          token: ${{ forge.token }}
+          source: public/
+          strict: true
+          comment: ${{ forge.sha }}
