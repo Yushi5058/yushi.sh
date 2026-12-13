@@ -1,60 +1,79 @@
-# PRODUCT
+# Product
 
-## What this is
+<!-- impeccable:product-schema 1 -->
 
-Personal site for **Elias Chakroun** (handle `yushi` / `yushi_61`), a computer
-engineering student in Casablanca, Morocco, moving from web development into
-cybersecurity (DFIR, web exploitation, security tooling).
+## Platform
 
-One page, one job: in under thirty seconds a recruiter or a fellow engineer
-understands what he builds, sees proof (real repositories), and can contact him
-or download the CV.
+web
 
-## Audience
+## Stack
 
-1. Recruiters and hiring managers screening for internships / junior security
-   engineering roles.
-2. Engineers and CTF people who arrive from a repository, talk, or a link in a
-   CV.
-3. Secondary: university staff and competition organisers verifying claims.
+Python 3.12 + Jinja2 generator (`build.py`), hand-written CSS and ~2 KB of JS,
+static output in `public/`, served by Codeberg Pages with GitHub as a mirror.
+Chosen deliberately: Python is the owner's working language, the output needs
+no runtime, and any host that serves files can take over tomorrow.
 
-## Success criteria
+## Users
 
-- The headline states the specialisation without jargon.
-- Every featured project links to real, public source.
-- Contact and CV are reachable in one click from any scroll position.
-- Page loads fast on a phone over mobile data, works without JavaScript, and
-  reads correctly at 320 px wide.
+1. **Recruiters and hiring managers**, screening for internships or junior
+   security-engineering roles, on a phone between other tasks.
+2. **Engineers and CTF players**, arriving from a repository, a CV link or a
+   chat message, who care whether the code is real.
+3. **Secondary:** university staff and competition organisers verifying claims.
 
-## Content truth
+## Product Purpose
 
-All claims come from the owner's CV (`Elias_Chakroun_CV_2026.pdf`), his Codeberg
-and GitHub repositories, and his own project notes. No invented metrics, no
-invented employers, no invented certifications. Project copy is stored in
-`src/content.py` so it can be corrected in one place.
+One page that answers four questions in under thirty seconds: who is this, what
+does he build, can I read the code, how do I reach him. Success is a CV download
+or an email from a recruiter, and a repository visit from a peer.
 
-## Personal data policy
+## Positioning
 
-The owner is a security student: minimise what the page hands to a scraper.
+Proof-first and privacy-first. Every claim links to source a reader can open,
+and the page itself demonstrates the security posture it claims: no trackers,
+no third-party requests, a sanitized CV, one contact address, no phone number.
+A neighbouring portfolio can copy the layout but not the receipts.
 
-- **One** contact address, the Proton one. Extra addresses on a public page are
-  scraped, cross-referenced and spammed; they are not worth the convenience.
-- Country, not city. Timezone instead of a street-level location.
-- The downloadable CV carries no phone number and no home address, and its PDF
-  metadata is stripped so editor names and file paths do not leak.
-- No analytics, no cookies, no third-party requests, no embed that phones home.
-- Anything that fails this policy does not ship, however good it looks.
+## Operating Context
 
-## Explicitly not included
+Read on a phone over mobile data, usually from a link in a CV, a message or a
+profile. Also opened on a laptop next to a repository, and sometimes printed
+for an interview folder. Evaluated in seconds by someone who has twenty other
+tabs open.
 
-- No blog, no CMS, no analytics, no cookie banner, no newsletter.
-- No backend: the site is generated to static HTML by Python and served as
-  files.
-- No dark-pattern "hire me" popups.
-- No phone number, anywhere.
+## Capabilities and Constraints
 
-## Tech
+- Static files only. No backend, no database, no build server, no CMS.
+- Must work from a sub-path (`/yushi.sh/`) and later from a custom domain.
+- Must be complete without JavaScript.
+- One contact address, no phone number anywhere, country instead of city, CV
+  metadata stripped.
+- Private repositories are named without links rather than linked to 404s.
+- Deploy runs on Codeberg only: Forgejo Actions when hosted runners are
+  available, `scripts/deploy-pages.sh` when they are queued.
+- Explicitly out of scope: blog, analytics, newsletter, cookie banner, chat
+  widget, "hire me" modal.
 
-Python 3.12 generator (`build.py` + Jinja2 templates + hand-written CSS) that
-emits `public/`: HTML, CSS, JS, fonts, sitemap, robots. Deployed to Codeberg
-Pages from the `pages` branch; GitHub is a mirror only.
+## Brand Commitments
+
+- Public identity is the handle **Yushi** / `yushi_61`. The legal name is not
+  published on the page or in the repository; it sits behind the LinkedIn link,
+  where a reader has chosen to look for it.
+- Voice: direct, technical, no superlatives, no marketing verbs.
+- Blue blizzard `#ace5ee` is the committed accent; there is no second hue.
+
+## Evidence on Hand
+
+- `src/assets/cv.pdf`: real CV, phone removed, PDF metadata cleared.
+- Public repositories: `codeberg.org/yushi_61`, `github.com/Yushi5058`.
+- Internship, mentoring, competition and certification facts from the owner's
+  own CV and repository history. No invented metrics, employers or dates.
+- `docs/HOSTING.md`: domain and host research with checked prices.
+
+## Product Principles
+
+1. Every claim links to something a reader can open and judge.
+2. Privacy is shown, not stated: nothing loads from a third party, nothing is
+   measured, nothing about the visitor is stored.
+3. Fast on a phone over mobile data. Text first, no image weight above the fold.
+4. If a fact cannot be verified, it does not ship.

@@ -11,6 +11,7 @@ repository and are self-hosted; nothing on the page calls a third party.
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -20,6 +21,55 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 OUT = ROOT / "public"
+
+
+def minify_css(css: str) -> str:
+    """Shrink our own stylesheet without a toolchain.
+
+    String literals are set aside first (``content: "● "`` must keep its space),
+    then comments and redundant whitespace go.
+    """
+    literals: list[str] = []
+    chunks: list[str] = []
+    segment: list[str] = []
+    index, length = 0, len(css)
+
+    def flush() -> None:
+        if segment:
+            chunks.append("".join(segment))
+            segment.clear()
+
+    while index < length:
+        char = css[index]
+        if char == "/" and index + 1 < length and css[index + 1] == "*":
+            end = css.find("*/", index + 2)
+            index = length if end < 0 else end + 2
+            continue
+        if char in "\"'":
+            flush()
+            quote, end = char, index + 1
+            while end < length:
+                if css[end] == "\\":
+                    end += 2
+                    continue
+                if css[end] == quote:
+                    end += 1
+                    break
+                end += 1
+            literals.append(css[index:end])
+            chunks.append(f"\x00{len(literals) - 1}\x00")
+            index = end
+            continue
+        segment.append(char)
+        index += 1
+
+    flush()
+    text = re.sub(r"\s+", " ", "".join(chunks))
+    text = re.sub(r"\s*([{};,])\s*", r"\1", text)
+    text = re.sub(r":\s+", ":", text)
+    text = text.replace(";}", "}")
+    text = re.sub(r"\x00(\d+)\x00", lambda m: literals[int(m.group(1))], text)
+    return text.strip()
 
 
 def build() -> Path:
@@ -56,6 +106,9 @@ def build() -> Path:
     (OUT / "404.html").write_text(not_found, encoding="utf-8")
 
     shutil.copytree(SRC / "static", OUT / "static")
+
+    style = OUT / "static" / "css" / "main.css"
+    style.write_text(minify_css(style.read_text(encoding="utf-8")), encoding="utf-8")
 
     assets = SRC / "assets"
     if assets.is_dir():

@@ -9,11 +9,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 SITE = {
-    "name": "Elias Chakroun",
+    "name": "Yushi",
     "handle": "yushi",
     "domain": "yushi.sh",
     "url": "https://yushi_61.codeberg.page/yushi.sh/",
-    "title": "Elias Chakroun | cybersecurity engineering, Python tooling",
+    "title": "Yushi | cybersecurity engineering, Python tooling",
     "description": (
         "Computer engineering student in Casablanca building defensive security "
         "tooling in Python: phishing analysis, secret-leak prevention, and the "
