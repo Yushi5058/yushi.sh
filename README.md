@@ -72,6 +72,13 @@ archive, stack, timeline, education, contact copy. Templates only handle
 layout. Project links must point at public repositories — the private ones
 stay unlinked on purpose.
 
+## Personal data
+
+The page publishes one contact address (Proton), a country instead of a city,
+and no phone number. `src/assets/cv.pdf` is the sanitised copy of the CV: it
+has no phone number and its PDF metadata is stripped. `pytest` fails if a phone
+number reappears in the PDF or a second email address appears in the HTML.
+
 ## Licence
 
 Site code and design: MIT, see [`LICENSE`](LICENSE). The CV PDF and personal
