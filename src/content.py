@@ -19,10 +19,11 @@ SITE = {
         "tooling in Python: phishing analysis, secret-leak prevention, and the "
         "automation that shortens incident response."
     ),
-    "location": "Casablanca, Morocco",
+    "location": "Morocco",
     "timezone": "UTC+1",
-    "email_primary": "eliaschakroun.01@gmail.com",
-    "email_secondary": "yushi_61@proton.me",
+    # One contact address only: every extra address on a public page is another
+    # vector to scrape, cross-reference and spam.
+    "email_primary": "yushi_61@proton.me",
     "codeberg": "https://codeberg.org/yushi_61",
     "github": "https://github.com/Yushi5058",
     "discord": "yushi_61",
@@ -48,7 +49,7 @@ HERO = {
 
 READOUT = (
     ("role", "computer engineering student"),
-    ("school", "EMSI · Casablanca"),
+    ("school", "EMSI Casablanca"),
     ("focus", "security · python · linux"),
     ("status", "open to internships"),
 )

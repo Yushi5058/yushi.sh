@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import subprocess
 from urllib.parse import urljoin
 
 import pytest
@@ -128,10 +129,38 @@ def test_sitemap_and_robots_use_the_same_url(site):
 
 def test_contact_details_present(index):
     assert content.SITE["email_primary"] in index
-    assert content.SITE["email_secondary"] in index
     assert content.SITE["codeberg"] in index
     assert content.SITE["github"] in index
     assert f'href="{content.SITE["cv"]}"' in index
+
+
+def test_only_one_contact_address_is_public(index):
+    """Extra addresses on a public page are scrape and spam surface."""
+    addresses = set(re.findall(r"[\w.+-]+@[\w-]+\.[\w.]+", index))
+    assert addresses == {content.SITE["email_primary"]}, addresses
+
+
+def test_cv_carries_no_phone_number(site):
+    """The CV is downloadable; it must not expose a phone number."""
+    try:
+        text = subprocess.run(
+            ["pdftotext", "-layout", str(site / "cv.pdf"), "-"],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        ).stdout
+    except (FileNotFoundError, subprocess.SubprocessError):
+        pytest.skip("pdftotext unavailable")
+
+    assert "+212" not in text
+    assert "669" not in text and "858 697" not in text
+
+    # Any line whose digits add up to a phone-length run is suspicious. Dates
+    # stay short, so this does not fire on "2024 – present".
+    for line in text.splitlines():
+        digits = re.sub(r"\D", "", line)
+        assert len(digits) < 9, f"possible phone number on line: {line.strip()!r}"
 
 
 def test_no_placeholder_copy(site):

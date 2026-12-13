@@ -33,13 +33,25 @@ and GitHub repositories, and his own project notes. No invented metrics, no
 invented employers, no invented certifications. Project copy is stored in
 `src/content.py` so it can be corrected in one place.
 
+## Personal data policy
+
+The owner is a security student: minimise what the page hands to a scraper.
+
+- **One** contact address, the Proton one. Extra addresses on a public page are
+  scraped, cross-referenced and spammed; they are not worth the convenience.
+- Country, not city. Timezone instead of a street-level location.
+- The downloadable CV carries no phone number and no home address, and its PDF
+  metadata is stripped so editor names and file paths do not leak.
+- No analytics, no cookies, no third-party requests, no embed that phones home.
+- Anything that fails this policy does not ship, however good it looks.
+
 ## Explicitly not included
 
 - No blog, no CMS, no analytics, no cookie banner, no newsletter.
 - No backend: the site is generated to static HTML by Python and served as
   files.
 - No dark-pattern "hire me" popups.
-- No phone number on the page.
+- No phone number, anywhere.
 
 ## Tech
 
