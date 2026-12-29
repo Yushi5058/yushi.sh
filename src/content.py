@@ -23,7 +23,7 @@ SITE = {
     "timezone": "UTC+1",
     # One contact address only: every extra address on a public page is another
     # vector to scrape, cross-reference and spam.
-    "email_primary": "yushi_61@proton.me",
+    "email_primary": "eliaschakroun.01@gmail.com",
     "codeberg": "https://codeberg.org/yushi_61",
     "github": "https://github.com/Yushi5058",
     "discord": "yushi_61",
